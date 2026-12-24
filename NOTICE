@@ -1,0 +1,10 @@
+FrpTray
+Copyright 2026 ACGNworld and FrpTray contributors
+https://github.com/ACGNworld/FrpTray
+
+本项目源代码采用 Mozilla Public License 2.0（MPL-2.0），全文见 LICENSE。
+
+随发布包分发的 frp（frpc.exe、frps.exe）来自
+https://github.com/fatedier/frp ，
+版权归 fatedier 及 frp contributors 所有，采用 Apache License 2.0。
+完整发布包中的 frp 许可证副本见 LICENSE-frp.txt。

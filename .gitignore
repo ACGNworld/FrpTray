@@ -1,0 +1,19 @@
+# Build outputs
+package/
+vendor/
+*.exe
+*.zip
+
+# Generated / backup files
+*.bak
+tray-icon.png
+
+# Local config / logs
+settings.json
+frpc.toml
+*.log
+*.log.1
+
+# Editor / tooling
+.vs/
+*.user
