@@ -10,6 +10,8 @@ A lightweight Windows tray application that forwards multiple TCP mappings throu
 
 This project does not provide a public frps server. On first launch the server address is empty; enter your own frps address, port and token.
 
+The repository root already contains a runnable `FrpTray.exe` and the official `frpc.exe`. After cloning, keep both files in the same directory and run `FrpTray.exe` directly — no extra download or compilation is needed.
+
 Security note: Windows Defender previously flagged the official frp 0.72.1 archive as `Trojan:Win32/Kepavll!rfn`. The archive's SHA256 matches the official release value, and it is not yet confirmed whether this is a false positive.
 
 ## Release packages
@@ -30,21 +32,21 @@ Release packages are produced by the build script and are not committed to the s
 
 Requires .NET Framework 4.8 `csc.exe` (bundled with Windows) and PowerShell.
 
+The repository includes `frpc.exe` and `LICENSE-frp.txt`, so a normal build needs no external downloads:
+
 ```powershell
-git clone git@github.com:ACGNworld/FrpTray.git
-cd FrpTray
 .\build.ps1
 ```
 
-By default only the manager is built, producing `package/` and `FrpTray-manager-only.zip`.
+The script verifies the SHA256 of the bundled `frpc.exe` (`2963409d1b4cdc60b00b36993fae695b2de2c5bebeafec6fdafc7b2c57094583`), compiles the manager, produces `package/`, `FrpTray-manager-only.zip` and `FrpTray-win-x64.zip`, and updates the root `FrpTray.exe`.
 
-A full build requires the official frp archive `frp_0.72.1_windows_amd64.zip` (from the [frp v0.72.1 release](https://github.com/fatedier/frp/releases/tag/v0.72.1)) to be placed in the repository root and renamed to `release.zip`, then run:
+To run tests or refresh the frp binaries from the official archive, place `frp_0.72.1_windows_amd64.zip` (from the [frp v0.72.1 release](https://github.com/fatedier/frp/releases/tag/v0.72.1)) in the repository root as `release.zip`, then run:
 
 ```powershell
 .\build.ps1 -Full
 ```
 
-The script verifies the SHA256 of `release.zip` (`a84999c49c57a6a984b294b569b4432529a526d3772e213da21eb8a2802f4e25`), extracts it to `vendor/`, copies `LICENSE-frp.txt`, and produces `package/` and `FrpTray-win-x64.zip`. `release.zip`, `vendor/`, `package/` and generated archives are not tracked by version control.
+The script verifies the SHA256 of `release.zip` (`a84999c49c57a6a984b294b569b4432529a526d3772e213da21eb8a2802f4e25`), extracts it to `vendor/`, and syncs `frpc.exe` and `LICENSE-frp.txt`. `release.zip`, `vendor/`, `package/` and generated archives are not tracked by version control.
 
 After a full build, run `./test.ps1` and `./test-job.ps1` with PowerShell 7. Tests use temporary configs and loopback addresses with local frps/frpc to verify TCP forwarding, restart, abnormal exit and retry cancellation, and Job Object cleanup. Tests never contact public servers.
 

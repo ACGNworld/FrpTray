@@ -10,6 +10,8 @@
 
 本项目不提供公共 frps 服务器。首次启动时服务器地址为空，需要填写你自己的 frps 地址、端口和 Token。
 
+仓库根目录已包含可直接运行的 `FrpTray.exe` 与官方 `frpc.exe`，克隆后保持两者在同一目录即可直接运行，无需另行下载或编译。
+
 安全提示：Windows Defender 曾对 frp 0.72.1 官方压缩包报告 `Trojan:Win32/Kepavll!rfn`。原包 SHA256 与官方发布值一致，尚未确认是否为误报。
 
 ## 发布包
@@ -30,21 +32,21 @@
 
 需要 .NET Framework 4.8 的 `csc.exe`（Windows 自带）和 PowerShell。
 
+仓库自带 `frpc.exe` 和 `LICENSE-frp.txt`，普通构建无需下载外部文件：
+
 ```powershell
-git clone git@github.com:ACGNworld/FrpTray.git
-cd FrpTray
 .\build.ps1
 ```
 
-默认只构建管理程序，生成 `package/` 和 `FrpTray-manager-only.zip`。
+脚本会校验仓库内 `frpc.exe` 的 SHA256（`2963409d1b4cdc60b00b36993fae695b2de2c5bebeafec6fdafc7b2c57094583`），编译管理程序并生成 `package/`、`FrpTray-manager-only.zip` 和 `FrpTray-win-x64.zip`，同时更新根目录的 `FrpTray.exe`。
 
-完整构建需要先把 frp 官方压缩包 `frp_0.72.1_windows_amd64.zip`（来自 [frp v0.72.1 发布页](https://github.com/fatedier/frp/releases/tag/v0.72.1)）放到项目根目录并重命名为 `release.zip`，然后运行：
+如需运行测试或从官方压缩包刷新 frp 二进制，请先把 `frp_0.72.1_windows_amd64.zip`（来自 [frp v0.72.1 发布页](https://github.com/fatedier/frp/releases/tag/v0.72.1)）放到项目根目录并重命名为 `release.zip`，然后运行：
 
 ```powershell
 .\build.ps1 -Full
 ```
 
-脚本会校验 `release.zip` 的 SHA256（`a84999c49c57a6a984b294b569b4432529a526d3772e213da21eb8a2802f4e25`），再解压到 `vendor/` 并生成 `package/` 与 `FrpTray-win-x64.zip`。`release.zip`、`vendor/`、`package/` 和生成的压缩包均不纳入版本控制。
+脚本会校验 `release.zip` 的 SHA256（`a84999c49c57a6a984b294b569b4432529a526d3772e213da21eb8a2802f4e25`），解压到 `vendor/` 并同步 `frpc.exe` 与 `LICENSE-frp.txt`。`release.zip`、`vendor/`、`package/` 和生成的压缩包均不纳入版本控制。
 
 完整构建后可用 PowerShell 7 运行 `./test.ps1` 和 `./test-job.ps1`。测试使用临时配置和回环地址运行 frps、frpc，验证 TCP 数据转发、重启、异常退出和取消重试，以及 Job Object 回收。测试不使用公网服务器。
 

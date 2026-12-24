@@ -2,6 +2,8 @@
 package/
 vendor/
 *.exe
+!frpc.exe
+!FrpTray.exe
 *.zip
 
 # Generated / backup files

@@ -7,18 +7,19 @@
 环境：Windows x64、.NET Framework 4.8（使用系统自带的 `csc.exe`）、PowerShell 7。
 
 ```powershell
-# 只构建管理程序
+# 构建（使用仓库内的 frpc.exe，无需额外下载）
 .\build.ps1
 
-# 完整构建（需要先把官方 frp_0.72.1_windows_amd64.zip 放到根目录并命名为 release.zip）
+# 完整构建并准备测试环境（需要先把官方 frp_0.72.1_windows_amd64.zip 放到根目录并命名为 release.zip）
 .\build.ps1 -Full
 
-# 完整构建后运行测试
+# 运行测试
 .\test.ps1
 .\test-job.ps1
 ```
 
-- 不要提交 `release.zip`、`package/`、`vendor/`、`*.exe`、`*.zip`、`*.bak` 等生成物或二进制文件，它们已在 `.gitignore` 中忽略。
+- 根目录的 `frpc.exe`、`FrpTray.exe` 与 `LICENSE-frp.txt` 被刻意纳入版本控制，以便克隆后直接使用；修改 `FrpTray.cs` 后请运行 `.\build.ps1` 并一并提交更新后的 `FrpTray.exe`。
+- 不要提交 `release.zip`、`package/`、`vendor/`、其他 `*.exe`、`*.zip`、`*.bak` 等生成物或二进制文件。
 - 不要提交真实的服务器地址、Token、日志或本机的 `%LOCALAPPDATA%\FrpTray` 配置。
 - 测试只应使用回环地址和临时目录，不得连接公网服务器。
 
