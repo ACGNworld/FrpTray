@@ -2,7 +2,13 @@
 
 Rust + CPUI 桌面客户端。一个 `frpc` 进程管理多条 TCP 映射，首次运行不会自动连接。图标由仓库中的 `FrpTray.ico` 导出。
 
-## 运行
+## 安装到应用菜单
+
+解压完整包后，在解压目录执行一次 `sh install.sh`，即可从应用菜单搜索 **FrpTray** 启动，也可以将它固定到任务栏。安装仅对当前用户生效，无需 sudo。程序和 frpc 默认复制到 `~/.local/share/frptray/`，安装后可移动或删除解压目录。
+
+更新时先从托盘退出，再从新版目录重新安装。卸载时运行 `sh install.sh uninstall`，保留配置、日志和密钥环中的 Token。源码目录也可使用此脚本，请先将编译好的 `frptray` 和官方 Linux `frpc` 放入 `linux/target/release/`。
+
+## 免安装运行
 
 在 Linux 图形桌面解压完整包，进入目录执行 `./frptray`。完整包包含 Linux x86_64 版 `frpc`。自行构建时，请把对应架构的 [官方 frpc](https://github.com/fatedier/frp/releases/tag/v0.72.1) 放到 `frptray` 同目录，或安装到 `PATH`。同目录优先，请使用可信目录。Windows 的 `frpc.exe` 无法使用。
 

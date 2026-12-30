@@ -10,5 +10,5 @@ tmp=$(mktemp -d target/package.XXXXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/$name"
 tar -xzf "$archive" -C "$tmp/$name" --strip-components=1 frp_0.72.1_linux_amd64/frpc
-cp target/release/frptray README.md ../LICENSE ../LICENSE-frp.txt ../NOTICE "$tmp/$name/"
+cp target/release/frptray install.sh frptray.png README.md ../LICENSE ../LICENSE-frp.txt ../NOTICE "$tmp/$name/"
 tar -czf "target/$name.tar.gz" -C "$tmp" "$name"
