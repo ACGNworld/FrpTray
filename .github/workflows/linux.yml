@@ -20,7 +20,7 @@ jobs:
       run:
         working-directory: linux
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check package version
@@ -55,7 +55,7 @@ jobs:
         run: bash packaging/build.sh "$VERSION"
       - name: Build Arch Linux package
         run: |
-          docker run --rm -v "$PWD/target/dist:/out" -e VERSION archlinux:base-devel bash -euc '
+          docker run --rm -v "$PWD/target/dist/$VERSION:/out" -e VERSION archlinux:base-devel bash -euc '
             useradd -m builder
             cd /home/builder
             cp /out/PKGBUILD .
@@ -66,13 +66,13 @@ jobs:
           '
       - name: Generate checksums
         run: |
-          cd target/dist
+          cd "target/dist/$VERSION"
           sha256sum ./* > SHA256SUMS
           sha256sum -c SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux-x86_64
-          path: linux/target/dist/*
+          path: linux/target/dist/${{ env.VERSION }}/*
           if-no-files-found: error
   publish:
     needs: build
@@ -81,7 +81,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: linux-x86_64
           path: dist

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'echo "::error file=linux/packaging/build.sh,line=$LINENO::Failed: $BASH_COMMAND"' ERR
 cd "$(dirname "$0")/.."
 version=${1:?version required}
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-out=$PWD/target/dist
+out=$PWD/target/dist/$version
 mkdir -p "$out"
 tmp=$(mktemp -d "$PWD/target/staging.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
@@ -53,11 +54,15 @@ ln -s usr/bin/frptray "$root/AppRun"
 cp "$src/$id.desktop" "$root/"
 cp "$src/frptray.png" "$root/$id.png"
 ln -s "$id.png" "$root/.DirIcon"
-curl -fsSL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o "$tmp/runtime"
+if [[ -n ${APPIMAGE_RUNTIME:-} ]]; then
+    cp "$APPIMAGE_RUNTIME" "$tmp/runtime"
+else
+    curl -fsSL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o "$tmp/runtime"
+fi
 echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $tmp/runtime" | sha256sum -c -
-curl -fsSL --retry 3 https://raw.githubusercontent.com/AppImage/type2-runtime/fedfad51acc2860b2916a1eef32ba4a500ff31ef/LICENSE \
-    -o "$root/usr/share/licenses/frptray/LICENSE-AppImage"
-mksquashfs "$root" "$tmp/image" -all-root -noappend -comp xz
+cp packaging/LICENSE-AppImage "$root/usr/share/licenses/frptray/"
+# The pinned static runtime supports zstd and zlib, not xz.
+mksquashfs "$root" "$tmp/image" -all-root -noappend -comp zstd
 image="$out/FrpTray-$version-x86_64.AppImage"
 cat "$tmp/runtime" "$tmp/image" > "$image"
 chmod +x "$image"
