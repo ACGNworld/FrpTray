@@ -6,6 +6,8 @@
 
 仓库：<https://github.com/ACGNworld/FrpTray>
 
+**Linux 版**：见 [linux/README.md](linux/README.md)，使用 Rust + CPUI，支持 X11 和 Wayland。以下为 Windows 版说明。
+
 轻量 Windows 托盘程序，通过一个 `frpc.exe` 同时转发多条 TCP 映射。所有映射共用服务器地址、服务器端口和 Token。旧版单条配置会自动载入第一行，在保存时转换为列表。frpc 由 Windows Job Object 管理，管理程序正常退出或异常结束时会由系统回收。
 
 本项目不提供公共 frps 服务器。首次启动时服务器地址为空，需要填写你自己的 frps 地址、端口和 Token。
