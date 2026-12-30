@@ -5,7 +5,7 @@ Summary: Desktop tray manager for frp TCP tunnels
 License: MPL-2.0 AND Apache-2.0
 URL: https://github.com/ACGNworld/FrpTray
 ExclusiveArch: x86_64
-Requires: libsecret
+Requires: /usr/bin/secret-tool
 Requires: fontconfig
 Requires: libxkbcommon.so.0()(64bit)
 Requires: libX11.so.6()(64bit)

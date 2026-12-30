@@ -39,6 +39,6 @@ cargo test --locked
 
 Put Linux `frpc` next to `target/release/frptray` or on `PATH`. With both `frps` and `frpc` on `PATH`, `cargo test --locked -- --include-ignored` tests real loopback forwarding.
 
-[GitHub Actions](.github/workflows/linux.yml) builds packages on relevant pull requests to `linux-rust`. Update the version in `linux/Cargo.toml` and `linux/Cargo.lock`, then push a matching `linux-vX.Y.Z` tag from that branch to publish a Linux release after verification.
+[GitHub Actions](.github/workflows/linux.yml) builds packages on relevant pushes and pull requests to `linux-rust`. Update the version in `linux/Cargo.toml` and `linux/Cargo.lock`, push the branch, then push a matching `linux-vX.Y.Z` tag separately to publish a Linux release after verification.
 
 FrpTray is licensed under [MPL-2.0](LICENSE). Bundled [frp](https://github.com/fatedier/frp) is licensed under [Apache-2.0](LICENSE-frp.txt). See [NOTICE](NOTICE).

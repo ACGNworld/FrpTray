@@ -41,6 +41,6 @@ cargo test --locked
 
 将官方 Linux `frpc` 放到 `target/release/` 或 `PATH`。如果 `PATH` 中同时包含 `frps` 和 `frpc`，可运行 `cargo test --locked -- --include-ignored` 验证真实回环转发。详见 [构建说明](linux/README.md)。
 
-[GitHub Actions](.github/workflows/linux.yml) 在针对 `linux-rust` 的相关 PR 中构建和测试。发布时更新 `linux/Cargo.toml` 和 `linux/Cargo.lock` 的版本，从该分支推送对应的 `linux-vX.Y.Z` 标签。全部包构建并通过校验后，工作流会创建独立的 Linux Release。
+[GitHub Actions](.github/workflows/linux.yml) 在推送 Linux 源码、修改打包流程或提交相关 PR 时构建和测试。发布时更新 `linux/Cargo.toml` 和 `linux/Cargo.lock` 的版本，先推送 `linux-rust` 分支，再单独推送对应的 `linux-vX.Y.Z` 标签。全部包构建并通过校验后，工作流会创建独立的 Linux Release。
 
 源码采用 [MPL-2.0](LICENSE)。随包分发的 [frp](https://github.com/fatedier/frp) 采用 [Apache-2.0](LICENSE-frp.txt)，见 [NOTICE](NOTICE)。
