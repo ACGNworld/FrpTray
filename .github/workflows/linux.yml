@@ -3,6 +3,8 @@ name: Linux packages
 on:
   push:
     tags: ['linux-v*']
+    branches: [linux-rust]
+    paths: ['linux/**', '.github/workflows/linux.yml']
   pull_request:
     branches: [linux-rust]
     paths: ['linux/**', '.github/workflows/linux.yml']
@@ -36,6 +38,8 @@ jobs:
           rustup update stable --no-self-update
           rustup default stable
           rustup component add rustfmt clippy
+      - name: Check formatting
+        run: cargo fmt --check
       - name: Verify official frp and build portable archive
         run: |
           file=frp_0.72.1_linux_amd64.tar.gz
@@ -45,7 +49,6 @@ jobs:
           echo "$RUNNER_TEMP/frp_0.72.1_linux_amd64" >> "$GITHUB_PATH"
       - name: Check Rust and test real TCP forwarding
         run: |
-          cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked -- --include-ignored
       - name: Build DEB, RPM, AppImage and PKGBUILD
