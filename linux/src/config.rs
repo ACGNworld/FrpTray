@@ -220,7 +220,14 @@ impl Store {
         c.validate()?;
         let err = |e: io::Error| e.to_string();
         let desktop = if c.login {
-            let exe = env::current_exe().map_err(err)?;
+            let mut exe = env::current_exe().map_err(err)?;
+            // AppImage mounts the executable in a temporary directory for each run.
+            if let (Some(root), Some(image)) = (env::var_os("APPDIR"), env::var_os("APPIMAGE"))
+                && exe == Path::new(&root).join("usr/lib/frptray/frptray")
+                && Path::new(&image).is_absolute()
+            {
+                exe = PathBuf::from(image);
+            }
             let exe = exe
                 .to_str()
                 .filter(|s| !s.contains(['\n', '\r', '`', '"', '$', '\\']))

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FrpTray
+Comment=Manage frp TCP tunnels
+Comment[zh_CN]=管理 frp TCP 端口映射
+Exec=frptray
+Icon=io.github.acgnworld.FrpTray
+Terminal=false
+Categories=Network;
+Keywords=frp;frpc;TCP;
+Keywords[zh_CN]=frp;frpc;TCP;端口映射;内网穿透;
+StartupWMClass=io.github.acgnworld.FrpTray

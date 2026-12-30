@@ -25,20 +25,13 @@ install)
     install -d "$dest" "$(dirname "$menu")" "$(dirname "$icon")"
     install -m755 "$src/frptray" "$src/frpc" "$dest/"
     install -m644 frptray.png "$icon"
-    cat > "$menu" <<EOF
-[Desktop Entry]
-Type=Application
-Name=FrpTray
-Comment=Manage frp TCP tunnels
-Comment[zh_CN]=管理 frp TCP 端口映射
-Exec="$dest/frptray"
-Icon=$id
-Terminal=false
-Categories=Network;
-Keywords=frp;frpc;TCP;
-Keywords[zh_CN]=frp;frpc;TCP;端口映射;内网穿透;
-StartupWMClass=$id
-EOF
+    while IFS= read -r line; do
+        if [ "$line" = Exec=frptray ]; then
+            printf 'Exec="%s/frptray"\n' "$dest"
+        else
+            printf '%s\n' "$line"
+        fi
+    done < "$id.desktop" > "$menu"
     echo "已安装到 $dest，可从应用菜单启动 FrpTray。"
     ;;
 uninstall)

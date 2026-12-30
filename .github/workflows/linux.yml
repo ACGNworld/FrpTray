@@ -1,0 +1,93 @@
+name: Linux packages
+
+on:
+  push:
+    tags: ['linux-v*']
+  pull_request:
+    branches: [linux-rust]
+    paths: ['linux/**', '.github/workflows/linux.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check package version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "linux-v$version"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev desktop-file-utils rpm squashfs-tools
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt clippy
+      - name: Verify official frp and build portable archive
+        run: |
+          file=frp_0.72.1_linux_amd64.tar.gz
+          curl -fLsS --retry 3 "https://github.com/fatedier/frp/releases/download/v0.72.1/$file" -o "$file"
+          sh package.sh "$file"
+          tar -xzf "$file" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/frp_0.72.1_linux_amd64" >> "$GITHUB_PATH"
+      - name: Check Rust and test real TCP forwarding
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked -- --include-ignored
+      - name: Build DEB, RPM, AppImage and PKGBUILD
+        run: bash packaging/build.sh "$VERSION"
+      - name: Build Arch Linux package
+        run: |
+          docker run --rm -v "$PWD/target/dist:/out" -e VERSION archlinux:base-devel bash -euc '
+            useradd -m builder
+            cd /home/builder
+            cp /out/PKGBUILD .
+            cp /out/FrpTray-linux-x64.tar.gz "frptray-${VERSION}.tar.gz"
+            runuser -u builder -- makepkg --nodeps --noconfirm
+            bsdtar -tf ./*.pkg.tar.zst
+            cp ./*.pkg.tar.zst /out/
+          '
+      - name: Generate checksums
+        run: |
+          cd target/dist
+          sha256sum ./* > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: linux/target/dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/linux-v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x86_64
+          path: dist
+      - name: Publish Linux release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest=false --title "FrpTray Linux ${GITHUB_REF_NAME#linux-v} (x86_64)" \
+            --notes "Linux x86_64 · frpc 0.72.1 · [安装说明 / Installation](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME#readme)"

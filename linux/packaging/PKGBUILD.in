@@ -1,0 +1,24 @@
+pkgname=frptray
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Desktop tray manager for frp TCP tunnels'
+arch=('x86_64')
+url='https://github.com/ACGNworld/FrpTray'
+license=('MPL-2.0' 'Apache-2.0')
+depends=('glibc' 'gcc-libs' 'fontconfig' 'libxkbcommon' 'libx11' 'libxcb' 'wayland' 'libsecret')
+optdepends=('org.freedesktop.secrets: desktop keyring for token storage')
+options=('!strip' '!debug')
+source=("frptray-${pkgver}.tar.gz::${url}/releases/download/linux-v${pkgver}/FrpTray-linux-x64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    cd "$srcdir/FrpTray-linux-x64"
+    local id=io.github.acgnworld.FrpTray
+    install -Dm755 -t "$pkgdir/usr/lib/frptray" frptray frpc
+    install -d "$pkgdir/usr/bin"
+    ln -s ../lib/frptray/frptray "$pkgdir/usr/bin/frptray"
+    install -Dm644 "$id.desktop" "$pkgdir/usr/share/applications/$id.desktop"
+    install -Dm644 frptray.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/$id.png"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/frptray" LICENSE LICENSE-frp.txt NOTICE
+    install -Dm644 README.md "$pkgdir/usr/share/doc/frptray/README.md"
+}
