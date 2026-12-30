@@ -1,5 +1,7 @@
 # FrpTray
 
+**Using Linux?** See [FrpTray for Linux](https://github.com/ACGNworld/FrpTray/blob/linux-rust/README.en.md) for downloads and installation instructions. This branch is for Windows.
+
 English | [简体中文](README.md)
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](LICENSE)

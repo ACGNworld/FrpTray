@@ -1,5 +1,7 @@
 # FrpTray
 
+**使用 Linux？** 请前往 [FrpTray Linux 版](https://github.com/ACGNworld/FrpTray/tree/linux-rust#readme) 查看安装包和使用说明。此分支为 Windows 版。
+
 [English](README.en.md) | 简体中文
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](LICENSE)
